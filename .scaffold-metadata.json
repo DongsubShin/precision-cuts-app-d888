@@ -1,0 +1,20 @@
+{
+  "projectId": "c1bd6996",
+  "appName": "precision-cuts-app",
+  "businessName": "Precision Cuts",
+  "features": [
+    "booking",
+    "walk-in-queue",
+    "client-crm",
+    "sms-reminders",
+    "analytics-basic"
+  ],
+  "businessInfo": {
+    "name": "Precision Cuts",
+    "address": "Atlanta, GA",
+    "barber_count": 6,
+    "booking_system": "Booksy"
+  },
+  "generatedDir": "/Users/dongsub/Documents/Potential/projects/hire-agent/agent-house-bot/generated/precision-cuts-app-570405b5",
+  "createdAt": "2026-03-09T16:04:30.884Z"
+}

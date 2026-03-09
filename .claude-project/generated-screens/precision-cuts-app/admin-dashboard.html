@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Precision Cuts</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; color: #1E293B; background-color: #FFFFFF; }
+        .sidebar-link.active { background-color: #1E3A5F; color: #FFFFFF; }
+        .sidebar-link.active iconify-icon { color: #F59E0B; }
+        .panel { display: none; }
+        .panel.active { display: block; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1E3A5F',
+                        secondary: '#F59E0B',
+                        slate: {
+                            50: '#F8FAFC',
+                            800: '#1E293B',
+                            900: '#0F172A',
+                        }
+                    },
+                    borderRadius: {
+                        'lg': '8px',
+                        'md': '6px',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-white">
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-60 bg-slate-50 border-r border-slate-200 flex flex-col shrink-0">
+            <div class="p-6">
+                <span class="text-primary font-bold text-xl tracking-tight">Precision Cuts</span>
+            </div>
+
+            <nav class="flex-1 px-4 space-y-2 mt-4">
+                <button onclick="switchPanel('dashboard', this)" class="sidebar-link active w-full flex items-center gap-3 px-4 py-3 rounded-md text-slate-800 hover:bg-slate-200 transition-colors">
+                    <iconify-icon icon="lucide:layout-dashboard" class="text-xl"></iconify-icon>
+                    <span class="font-medium">Dashboard</span>
+                </button>
+                <button onclick="switchPanel('clients', this)" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-md text-slate-800 hover:bg-slate-200 transition-colors">
+                    <iconify-icon icon="lucide:users" class="text-xl"></iconify-icon>
+                    <span class="font-medium">Clients</span>
+                </button>
+                <button onclick="switchPanel('queue', this)" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-md text-slate-800 hover:bg-slate-200 transition-colors">
+                    <iconify-icon icon="lucide:list-ordered" class="text-xl"></iconify-icon>
+                    <span class="font-medium">Queue</span>
+                </button>
+                <button onclick="switchPanel('analytics', this)" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-md text-slate-800 hover:bg-slate-200 transition-colors">
+                    <iconify-icon icon="lucide:bar-chart-3" class="text-xl"></iconify-icon>
+                    <span class="font-medium">Analytics</span>
+                </button>
+                <div class="pt-4 mt-4 border-t border-slate-200">
+                    <button onclick="switchPanel('settings', this)" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-md text-slate-800 hover:bg-slate-200 transition-colors">
+                        <iconify-icon icon="lucide:settings" class="text-xl"></iconify-icon>
+                        <span class="font-medium">Settings</span>
+                    </button>
+                </div>
+            </nav>
+
+            <div class="p-4 border-t border-slate-200">
+                <div class="flex items-center gap-3 p-2">
+                    <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold">JD</div>
+                    <div class="overflow-hidden">
+                        <p class="text-sm font-bold text-slate-900 truncate">John Doe</p>
+                        <p class="text-xs text-slate-500 truncate">Admin</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top Header -->
+            <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0">
+                <div class="flex items-center gap-4">
+                    <nav class="text-sm text-slate-500 flex items-center gap-2">
+                        <span>Admin</span>
+                        <iconify-icon icon="lucide:chevron-right" class="text-xs"></iconify-icon>
+                        <span id="breadcrumb-active" class="text-slate-900 font-medium">Dashboard</span>
+                    </nav>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="relative">
+                        <iconify-icon icon="lucide:search" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></iconify-icon>
+                        <input type="text" placeholder="Search..." class="pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 w-64">
+                    </div>
+                    <button class="relative text-slate-600 hover:text-primary transition-colors">
+                        <iconify-icon icon="lucide:bell" class="text-2xl"></iconify-icon>
+                        <span class="absolute top-0 right-0 w-2 h-2 bg-secondary rounded-full border-2 border-white"></span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scrollable Content Area -->
+            <main class="flex-1 overflow-y-auto p-8">
+                
+                <!-- PANEL: Dashboard -->
+                <section id="dashboard" class="panel active space-y-8">
+                    <div class="flex items-center justify-between">
+                        <h1 class="text-2xl font-bold text-slate-900">Overview</h1>
+                        <p class="text-slate-500">Today: Oct 24, 2023</p>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-slate-50 p-6 rounded-lg shadow-sm border border-slate-100">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-10 h-10 bg-primary/10 rounded-md flex items-center justify-center text-primary">
+                                    <iconify-icon icon="lucide:calendar-check" class="text-xl"></iconify-icon>
+                                </div>
+                                <span class="text-xs font-bold text-green-600 bg-green-100 px-2 py-1 rounded">+12%</span>
+                            </div>
+                            <p class="text-slate-500 text-sm font-medium">Bookings Today</p>
+                            <h3 class="text-2xl font-bold text-slate-900">42</h3>
+                        </div>
+                        <div class="bg-slate-50 p-6 rounded-lg shadow-sm border border-slate-100">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-10 h-10 bg-secondary/10 rounded-md flex items-center justify-center text-secondary">
+                                    <iconify-icon icon="lucide:dollar-sign" class="text-xl"></iconify-icon>
+                                </div>
+                                <span class="text-xs font-bold text-green-600 bg-green-100 px-2 py-1 rounded">+8%</span>
+                            </div>
+                            <p class="text-slate-500 text-sm font-medium">Revenue Today</p>
+                            <h3 class="text-2xl font-bold text-slate-900">$1,240</h3>
+                        </div>
+                        <div class="bg-slate-50 p-6 rounded-lg shadow-sm border border-slate-100">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-10 h-10 bg-red-100 rounded-md flex items-center justify-center text-red-600">
+                                    <iconify-icon icon="lucide:user-x" class="text-xl"></iconify-icon>
+                                </div>
+                                <span class="text-xs font-bold text-red-600 bg-red-100 px-2 py-1 rounded">-2%</span>
+                            </div>
+                            <p class="text-slate-500 text-sm font-medium">No-Show Rate</p>
+                            <h3 class="text-2xl font-bold text-slate-900">4.2%</h3>
+                        </div>
+                        <div class="bg-slate-50 p-6 rounded-lg shadow-sm border border-slate-100">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-10 h-10 bg-blue-100 rounded-md flex items-center justify-center text-blue-600">
+                                    <iconify-icon icon="lucide:users" class="text-xl"></iconify-icon>
+                                </div>
+                                <span class="text-xs font-bold text-slate-500 bg-slate-200 px-2 py-1 rounded">Live</span>
+                            </div>
+                            <p class="text-slate-500 text-sm font-medium">Active Queue</p>
+                            <h3 class="text-2xl font-bold text-slate-900">8</h3>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="lg:col-span-2 bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
+                            <h3 class="font-bold text-slate-900 mb-6">Recent Bookings</h3>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-sm">
+                                    <thead>
+                                        <tr class="border-b border-slate-100 text-slate-500">
+                                            <th class="pb-4 font-medium">Client</th>
+                                            <th class="pb-4 font-medium">Barber</th>
+                                            <th class="pb-4 font-medium">Service</th>
+                                            <th class="pb-4 font-medium">Time</th>
+                                            <th class="pb-4 font-medium">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-50">
+                                        <tr>
+                                            <td class="py-4 font-medium">Alex Rivera</td>
+                                            <td class="py-4">Marcus</td>
+                                            <td class="py-4">Fade + Beard</td>
+                                            <td class="py-4">10:30 AM</td>
+                                            <td class="py-4"><span class="px-2 py-1 bg-green-100 text-green-700 text-xs rounded-full font-bold">Confirmed</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-4 font-medium">Sarah Jenkins</td>
+                                            <td class="py-4">Elena</td>
+                                            <td class="py-4">Trim & Style</td>
+                                            <td class="py-4">11:15 AM</td>
+                                            <td class="py-4"><span class="px-2 py-1 bg-amber-100 text-amber-700 text-xs rounded-full font-bold">In Progress</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-4 font-medium">Michael Chen</td>
+                                            <td class="py-4">Marcus</td>
+                                            <td class="py-4">Buzz Cut</td>
+                                            <td class="py-4">12:00 PM</td>
+                                            <td class="py-4"><span class="px-2 py-1 bg-slate-100 text-slate-600 text-xs rounded-full font-bold">Pending</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
+                            <h3 class="font-bold text-slate-900 mb-6">Barber Status</h3>
+                            <div class="space-y-6">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-slate-200"></div>
+                                        <div>
+                                            <p class="text-sm font-bold">Marcus</p>
+                                            <p class="text-xs text-slate-500">4 bookings left</p>
+                                        </div>
+                                    </div>
+                                    <span class="w-3 h-3 bg-green-500 rounded-full"></span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-slate-200"></div>
+                                        <div>
+                                            <p class="text-sm font-bold">Elena</p>
+                                            <p class="text-xs text-slate-500">Busy until 1:00 PM</p>
+                                        </div>
+                                    </div>
+                                    <span class="w-3 h-3 bg-secondary rounded-full"></span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-slate-200"></div>
+                                        <div>
+                                            <p class="text-sm font-bold">David</p>
+                                            <p class="text-xs text-slate-500">On Break</p>
+                                        </div>
+                                    </div>
+                                    <span class="w-3 h-3 bg-slate-300 rounded-full"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PANEL: Clients -->
+                <section id="clients" class="panel space-y-6">
+                    <div class="flex items-center justify-between">
+                        <h1 class="text-2xl font-bold text-slate-900">Client Management</h1>
+                        <button class="bg-primary text-white px-4 py-2 rounded-md font-medium flex items-center gap-2 hover:bg-primary/90 transition-all">
+                            <iconify-icon icon="lucide:plus"></iconify-icon>
+                            Add New Client
+                        </button>
+                    </div>
+                    
+                    <div class="bg-white border border-slate-200 rounded-lg shadow-sm">
+                        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                            <div class="flex gap-2">
+                                <button class="px-3 py-1 bg-slate-100 text-slate-800 rounded-md text-sm font-medium">All Clients</button>
+                                <button class="px-3 py-1 text-slate-500 hover:bg-slate-50 rounded-md text-sm font-medium">VIPs</button>
+                                <button class="px-3 py-1 text-slate-500 hover:bg-slate-50 rounded-md text-sm font-medium">Inactive</button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 text-slate-500 uppercase text-xs">
+                                    <tr>
+                                        <th class="px-6 py-4 font-bold">Client Name</th>
+                                        <th class="px-6 py-4 font-bold">Phone</th>
+                                        <th class="px-6 py-4 font-bold">Last Visit</th>
+                                        <th class="px-6 py-4 font-bold">Total Spent</th>
+                                        <th class="px-6 py-4 font-bold">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <tr class="hover:bg-slate-50 transition-colors">
+                                        <td class="px-6 py-4">
+                                            <div class="font-bold text-slate-900">Robert Fox</div>
+                                            <div class="text-xs text-slate-500">robert@example.com</div>
+                                        </td>
+                                        <td class="px-6 py-4 text-slate-600">(555) 123-4567</td>
+                                        <td class="px-6 py-4 text-slate-600">Oct 12, 2023</td>
+                                        <td class="px-6 py-4 font-bold text-slate-900">$450.00</td>
+                                        <td class="px-6 py-4">
+                                            <button class="text-primary hover:underline font-medium">Edit</button>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50 transition-colors">
+                                        <td class="px-6 py-4">
+                                            <div class="font-bold text-slate-900">Jane Cooper</div>
+                                            <div class="text-xs text-slate-500">jane@example.com</div>
+                                        </td>
+                                        <td class="px-6 py-4 text-slate-600">(555) 987-6543</td>
+                                        <td class="px-6 py-4 text-slate-600">Oct 20, 2023</td>
+                                        <td class="px-6 py-4 font-bold text-slate-900">$120.00</td>
+                                        <td class="px-6 py-4">
+                                            <button class="text-primary hover:underline font-medium">Edit</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PANEL: Queue -->
+                <section id="queue" class="panel space-y-6">
+                    <div class="flex items-center justify-between">
+                        <h1 class="text-2xl font-bold text-slate-900">Live Queue</h1>
+                        <div class="flex gap-2">
+                            <span class="flex items-center gap-2 px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold">
+                                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                                Live Now
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Queue Column -->
+                        <div class="md:col-span-2 space-y-4">
+                            <div class="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
+                                <h3 class="font-bold text-slate-900 mb-4">Waiting List (5)</h3>
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-100">
+                                        <div class="flex items-center gap-4">
+                                            <span class="text-lg font-bold text-slate-400">#1</span>
+                                            <div>
+                                                <p class="font-bold text-slate-900">Kevin Hart</p>
+                                                <p class="text-xs text-slate-500">Walk-in • 15 min wait</p>
+                                            </div>
+                                        </div>
+                                        <button class="bg-primary text-white px-4 py-2 rounded-md text-sm font-bold">Check-in</button>
+                                    </div>
+                                    <div class="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-100">
+                                        <div class="flex items-center gap-4">
+                                            <span class="text-lg font-bold text-slate-400">#2</span>
+                                            <div>
+                                                <p class="font-bold text-slate-900">Liam Wilson</p>
+                                                <p class="text-xs text-slate-500">App Booking • 25 min wait</p>
+                                            </div>
+                                        </div>
+                                        <button class="border border-slate-200 text-slate-600 px-4 py-2 rounded-md text-sm font-bold">Notify</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Queue Stats -->
+                        <div class="space-y-6">
+                            <div class="bg-primary text-white p-6 rounded-lg shadow-md">
+                                <p class="text-primary-100 text-sm opacity-80">Estimated Wait Time</p>
+                                <h2 class="text-4xl font-bold mt-1">35 <span class="text-lg font-normal">mins</span></h2>
+                                <div class="mt-4 pt-4 border-t border-white/10">
+                                    <p class="text-xs">Next Available: 1:15 PM (Marcus)</p>
+                                </div>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-lg">
+                                <h4 class="font-bold text-slate-900 mb-4">Quick Actions</h4>
+                                <button class="w-full mb-2 bg-white border border-slate-200 py-2 rounded-md text-sm font-bold hover:bg-slate-100">Pause Online Booking</button>
+                                <button class="w-full bg-white border border-slate-200 py-2 rounded-md text-sm font-bold hover:bg-slate-100">Broadcast SMS Delay</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PANEL: Analytics -->
+                <section id="analytics" class="panel space-y-8">
+                    <div class="flex items-center justify-between">
+                        <h1 class="text-2xl font-bold text-slate-900">Analytics & Trends</h1>
+                        <select class="bg-white border border-slate-200 rounded-md px-4 py-2 text-sm font-medium">
+                            <option>Last 30 Days</option>
+                            <option>Last 7 Days</option>
+                            <option>This Year</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
+                            <h3 class="font-bold text-slate-900 mb-6">Revenue Growth</h3>
+                            <canvas id="revenueChart" height="200"></canvas>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
+                            <h3 class="font-bold text-slate-900 mb-6">Booking Volume</h3>
+                            <canvas id="bookingChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PANEL: Settings -->
+                <section id="settings" class="panel space-y-8">
+                    <h1 class="text-2xl font-bold text-slate-900">Settings</h1>
+                    
+                    <div class="max-w-2xl space-y-6">
+                        <div class="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
+                            <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                <iconify-icon icon="lucide:message-square" class="text-secondary"></iconify-icon>
+                                SMS Notifications
+                            </h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="font-medium text-slate-900">Booking Confirmations</p>
+                                        <p class="text-sm text-slate-500">Send SMS when a client books an appointment</p>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" checked class="sr-only peer">
+                                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                    </label>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="font-medium text-slate-900">24h Reminders</p>
+                                        <p class="text-sm text-slate-500">Send reminder 24 hours before appointment</p>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" checked class="sr-only peer">
+                                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
+                            <h3 class="font-bold text-slate-900 mb-4">Business Hours</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="w-24 font-medium">Mon - Fri</span>
+                                    <div class="flex items-center gap-2">
+                                        <input type="text" value="09:00 AM" class="border border-slate-200 rounded px-2 py-1 w-24 text-center">
+                                        <span>to</span>
+                                        <input type="text" value="07:00 PM" class="border border-slate-200 rounded px-2 py-1 w-24 text-center">
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="w-24 font-medium">Saturday</span>
+                                    <div class="flex items-center gap-2">
+                                        <input type="text" value="10:00 AM" class="border border-slate-200 rounded px-2 py-1 w-24 text-center">
+                                        <span>to</span>
+                                        <input type="text" value="05:00 PM" class="border border-slate-200 rounded px-2 py-1 w-24 text-center">
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="mt-6 bg-primary text-white px-6 py-2 rounded-md font-bold text-sm">Save Changes</button>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        function switchPanel(panelId, element) {
+            // Update UI
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.getElementById(panelId).classList.add('active');
+
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            element.classList.add('active');
+
+            // Update Breadcrumb
+            const name = element.querySelector('span').innerText;
+            document.getElementById('breadcrumb-active').innerText = name;
+
+            // Initialize charts if analytics is clicked
+            if (panelId === 'analytics') {
+                initCharts();
+            }
+        }
+
+        let chartsInitialized = false;
+        function initCharts() {
+            if (chartsInitialized) return;
+            
+            const ctxRev = document.getElementById('revenueChart').getContext('2d');
+            new Chart(ctxRev, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Revenue ($)',
+                        data: [800, 950, 1100, 1050, 1400, 1800, 1200],
+                        borderColor: '#1E3A5F',
+                        backgroundColor: 'rgba(30, 58, 95, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } } }
+            });
+
+            const ctxBook = document.getElementById('bookingChart').getContext('2d');
+            new Chart(ctxBook, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Bookings',
+                        data: [25, 32, 28, 35, 45, 52, 38],
+                        backgroundColor: '#F59E0B',
+                        borderRadius: 4
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } } }
+            });
+
+            chartsInitialized = true;
+        }
+    </script>
+</body>
+</html>
